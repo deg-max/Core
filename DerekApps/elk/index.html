@@ -19,7 +19,7 @@
   <section id="map-screen">
     <div id="map"></div>
     <div id="controls">
-      <label class="season"><span class="sr">Season</span><select id="season"></select></label>
+      <div class="pickers"><label><span class="sr">Plot</span><select id="plot"></select></label><label><span class="sr">Season</span><select id="season"></select></label></div>
       <div class="times" role="group" aria-label="Time of day">
         <button data-time="feed">Dawn, dusk, night</button><button data-time="rest">Daytime</button>
       </div>
@@ -27,7 +27,7 @@
     </div>
     <div class="tools">
       <button data-act="zoom-in" aria-label="Zoom in">+</button><button data-act="zoom-out" aria-label="Zoom out">−</button>
-      <button data-act="fit" aria-label="Show the whole tract"></button><button data-act="locate" aria-label="Show where I am"></button>
+      <button data-act="fit" aria-label="Show the whole plot"></button><button data-act="locate" aria-label="Show where I am"></button>
     </div>
     <a class="credit" href="#about">Prediction, not tracking. © OpenStreetMap, Copernicus</a>
     <div id="card" aria-live="polite"></div>

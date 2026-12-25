@@ -1,27 +1,32 @@
 // Pan and zoom for three stacked layers: satellite picture, elk score, and lines, with pins on top.
 // Map units are 10 metres. x grows east, y grows south, from UTM 447000, 5092700.
-import land from './tract-data.js';
+import land from './lines-data.js';
 
-const PAD = { top: 128, bottom: 64, side: 20 }, MAX_ZOOM = 10;
+const PAD = { top: 128, bottom: 64, side: 20 }, MAX_ZOOM = 12;
 
-export function createMap(root, heat, heatBox, { onTap, onPin }) {
-  const poly = land.boundary.map(p => p.join(',')).join(' ');
+export function createMap(root, heat, heatBox, plots, { onTap, onPin }) {
+  const outlines = plots.map(q => q.boundary.map(p => p.join(',')).join(' '));
   root.innerHTML = `<img class="sat" src="satellite.jpg" alt="" draggable="false"><div class="heat"></div>
     <svg class="lines" aria-hidden="true"><g>
       <path class="creek" d="${land.creeks}"/><path class="spur" d="${land.tracks}"/>
       <path class="main-case" d="${land.mainlines}"/><path class="main" d="${land.mainlines}"/>
       <path class="hwy-case" d="${land.highways}"/><path class="hwy" d="${land.highways}"/>
-      <polygon class="bound-case" points="${poly}"/><polygon class="bound" points="${poly}"/></g></svg>
+      ${outlines.map(o => `<polygon class="bound-case" points="${o}"/>`).join('')}${outlines.map((o, i) => `<polygon class="bound" data-plot="${plots[i].id}" points="${o}"/>`).join('')}</g></svg>
     <div class="pins"></div><div class="scale"><i></i><span></span></div>`;
   root.querySelector('.heat').append(heat);
   const g = root.querySelector('g'), layer = root.querySelector('.pins'), sat = root.querySelector('.sat');
-  const xs = land.boundary.map(p => p[0]), ys = land.boundary.map(p => p[1]);
-  const b = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-  const [tx, ty, tw] = land.terrain;
+  const boxOf = pts => {
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  };
+  const all = boxOf(plots.flatMap(q => q.boundary)); // how far the map can be dragged and zoomed out
+  let b = all;                                        // what "fit" shows
+  const [tx, ty, tw] = land.picture;
   let view = null, moved = false, queued = false;
 
   const size = () => ({ w: root.clientWidth, h: root.clientHeight });
-  function fitView() {
+  function fitView(b2 = b) {
+    const b = b2;
     const { w, h } = size();
     const k = Math.max(.05, Math.min((w - PAD.side * 2) / (b.x1 - b.x0), (h - PAD.top - PAD.bottom) / (b.y1 - b.y0)));
     return { k, x: w / 2 - k * (b.x0 + b.x1) / 2, y: PAD.top + (h - PAD.top - PAD.bottom) / 2 - k * (b.y0 + b.y1) / 2 };
@@ -30,7 +35,7 @@ export function createMap(root, heat, heatBox, { onTap, onPin }) {
     queued = false;
     if (!view) return;
     const { k, x, y } = view;
-    sat.style.transform = `translate(${x + k * tx}px, ${y + k * ty}px) scale(${k * tw / 2300})`;
+    sat.style.transform = `translate(${x + k * tx}px, ${y + k * ty}px) scale(${k * tw / 2700})`;
     heat.style.transform = `translate(${x + k * heatBox.x}px, ${y + k * heatBox.y}px) scale(${k * heatBox.w / heat.width})`;
     g.setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
     for (const el of layer.children) el.style.transform = `translate(${x + k * el.dataset.x}px, ${y + k * el.dataset.y}px)`;
@@ -40,7 +45,7 @@ export function createMap(root, heat, heatBox, { onTap, onPin }) {
   }
   const place = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   function setView(v) {
-    const { w, h } = size(), fit = fitView();
+    const { w, h } = size(), fit = fitView(all), b = all;
     const k = Math.min(fit.k * MAX_ZOOM, Math.max(fit.k * .8, v.k));
     const hold = (p, lo, hi, s) => Math.min(s * .7 - k * lo, Math.max(s * .3 - k * hi, p));
     view = { k, x: hold(v.x, b.x0, b.x1, w), y: hold(v.y, b.y0, b.y1, h) };
@@ -48,7 +53,7 @@ export function createMap(root, heat, heatBox, { onTap, onPin }) {
     place();
   }
   function zoomAt(px, py, f) {
-    const fit = fitView().k, k = Math.min(fit * MAX_ZOOM, Math.max(fit * .8, view.k * f)), r = k / view.k;
+    const fit = fitView(all).k, k = Math.min(fit * MAX_ZOOM, Math.max(fit * .8, view.k * f)), r = k / view.k;
     setView({ k, x: px - (px - view.x) * r, y: py - (py - view.y) * r });
   }
 
@@ -98,10 +103,15 @@ export function createMap(root, heat, heatBox, { onTap, onPin }) {
     },
     // top, bottom: pixels hidden by the controls and the card.
     focus(x, y, top = 0, bottom = 0, zoom = 3) {
-      const { w, h } = size(), k = Math.max(view?.k || 0, fitView().k * zoom);
+      const { w, h } = size(), k = Math.max(view?.k || 0, fitView(all).k * zoom);
       if (w) setView({ k, x: w / 2 - k * x, y: Math.max(top + 30, (top + h - bottom) / 2) - k * y });
     },
-    fit() { moved = false; view = fitView(); place(); },
+    fit(id) {
+      b = id ? boxOf(plots.find(q => q.id === id).boundary) : all;
+      for (const o of root.querySelectorAll('.bound')) o.classList.toggle('quiet', !!id && o.dataset.plot !== id);
+      moved = false;
+      if (root.clientWidth) { view = fitView(); place(); }
+    },
     zoom(f) { const { w, h } = size(); zoomAt(w / 2, h / 2, f); },
   };
 }
