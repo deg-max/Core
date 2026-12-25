@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timberland demo</title>
+<meta name="description" content="Demo: gate and trail cameras spot who comes onto timber land and check vehicles against permits. All sightings are made up.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Timberland monitoring demo">
+<meta property="og:description" content="Tap Simulate and watch a vehicle appear on the map. All sightings are made up.">
+<meta property="og:image" content="https://deg-max.github.io/Core/DerekApps/timberland/icon-512.png">
+<meta name="theme-color" content="#17251c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Timberland">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"></header>
+<p id="boot" class="empty">Loading…</p>
+<main>
+  <section id="map-screen" hidden>
+    <div id="map"></div>
+    <div class="legend" aria-label="Map key"></div>
+    <div class="zoom">
+      <button data-act="zoom-in" aria-label="Zoom in">+</button>
+      <button data-act="zoom-out" aria-label="Zoom out">−</button>
+      <button data-act="zoom-fit" aria-label="Show whole tract"></button>
+    </div>
+    <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    <div id="callout" aria-live="polite"></div>
+  </section>
+  <section id="page" hidden></section>
+</main>
+<div id="toast" role="status"></div>
+<button id="simulate" data-act="simulate">Simulate</button>
+<nav id="tabs" aria-label="Screens"></nav>
+<dialog id="sheet"></dialog>
+<script>
+// If the app can't start, say so instead of leaving a blank screen.
+function bootFailed(why) {
+  var el = document.getElementById('boot');
+  if (!el) return;
+  el.innerHTML = 'The app could not start.<br><button onclick="freshStart()">Reload a fresh copy</button><br><small></small>';
+  el.querySelector('small').textContent = why || '';
+  fetch('client-error?' + encodeURIComponent(why || '')).catch(function () {});
+}
+async function freshStart() {
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) {}
+  location.reload();
+}
+addEventListener('error', function (e) { bootFailed(e.message || 'A file did not load.'); }, true);
+addEventListener('unhandledrejection', function (e) { bootFailed(String(e.reason)); });
+setTimeout(function () { bootFailed('It took too long to load.'); }, 15000);
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
