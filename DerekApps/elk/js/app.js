@@ -222,6 +222,10 @@ function pageAbout() {
       <li><strong>Weaker:</strong> daytime resting areas, the rut, how much to weigh each season, and the gate rule. Part of that is judgment, not measurement.</li>
       <li><strong>Not proven here.</strong> Public elk sightings score very high (98), but so does open roadside ground nearby (93). So they don’t show that the map works.</li>
       <li><strong>Missing:</strong> small seeps, sprayed brush, active logging, hunting pressure on a given day, and which gates are shut.</li></ul>
+    <h2>What’s known nearby</h2>
+    <ul class="plain"><li><strong>Saddle Mountain, 1978.</strong> A study of the mountain next to the Saddle Mountain plot found large herds on the steep upper slopes in summer, and called red alder forest important winter range. It is old, but it is the closest study we found. The scores don’t use it.</li>
+      <li><strong>Hunting results, 2025.</strong> Across the whole Saddle Mountain unit, state estimates put success at 22% in each controlled bull rifle season and 18% in general archery.</li>
+      <li><strong>Hoof disease.</strong> The state’s 2020 map shows reported cases in Clatsop County. We found nothing newer.</li></ul>
     <h2>The land right now</h2>
     <p>The picture is from October 21, 2026. Logging is mapped through 2025, plus newer cuts found by comparing satellite pictures. Of those newer cuts, 69% match a clearcut notice filed with the state.</p>
     <h2>Before you go</h2>
@@ -229,7 +233,7 @@ function pageAbout() {
       <li>Jewell Meadows next door has a refuge closed to entry all year, including some timber company land. <strong>That boundary is not drawn here.</strong></li>
       <li>This is the Saddle Mountain unit. Rifle bull hunting is by controlled tag only, not the general Coast season. Check the current state rules.</li></ul>
     <h2>Sources</h2>
-    <p class="hint">Elk model: Rowland and others 2018, Wildlife Monographs 199. Local rules: Cole 1996 (Coast Range), Storlie 2006, Smith 2022 (Starkey). Access and gates: Lewis &amp; Clark Timberlands permit site. Rules and refuge: Oregon Department of Fish and Wildlife, checked December 24, 2026. Tree cover and logging: US Forest Service, LANDFIRE, Oregon Department of Forestry. Elevation: USGS. Boundary: Clatsop County tax lots, not survey-accurate. Roads and creeks: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Picture: contains modified Copernicus Sentinel data 2026. Sightings: GBIF.</p>`;
+    <p class="hint">Elk model: Rowland and others 2018, Wildlife Monographs 199. Local rules: Cole 1996 (Coast Range), Storlie 2006, Smith 2022 (Starkey). Access and gates: Lewis &amp; Clark Timberlands permit site. Rules and refuge: Oregon Department of Fish and Wildlife, checked December 24, 2026. Tree cover and logging: US Forest Service, LANDFIRE, Oregon Department of Forestry. Elevation: USGS. Boundary: Clatsop County tax lots, not survey-accurate. Roads and creeks: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Picture: contains modified Copernicus Sentinel data 2026. Sightings: GBIF. Saddle Mountain: Alaback and Frenkel 1978.</p>`;
 }
 
 /* ---------- actions ---------- */
