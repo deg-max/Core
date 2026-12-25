@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elk Ground</title>
+<meta name="description" content="Where elk are likely to feed and rest on one piece of Coast Range timber land. A prediction, not tracking.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14110c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elk Ground">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="map-screen">
+    <div id="map"></div>
+    <div id="controls">
+      <label class="season"><span class="sr">Season</span><select id="season"></select></label>
+      <div class="times" role="group" aria-label="Time of day">
+        <button data-time="feed">Dawn, dusk, night</button><button data-time="rest">Daytime</button>
+      </div>
+      <div class="legend"><b id="legend-title"></b><span class="keys"><i class="k1"></i>Top 40%<i class="k2"></i>20%<i class="k3"></i>10%<i class="k4"></i>5%</span></div>
+    </div>
+    <div class="tools">
+      <button data-act="zoom-in" aria-label="Zoom in">+</button><button data-act="zoom-out" aria-label="Zoom out">−</button>
+      <button data-act="fit" aria-label="Show the whole tract"></button><button data-act="locate" aria-label="Show where I am"></button>
+    </div>
+    <a class="credit" href="#about">Prediction, not tracking. © OpenStreetMap, Copernicus</a>
+    <div id="card" aria-live="polite"></div>
+  </section>
+  <section id="page" hidden></section>
+</main>
+<p id="boot">Loading the land…</p>
+<div id="toast" role="status"></div>
+<nav id="tabs" aria-label="Screens"></nav>
+<dialog id="sheet"></dialog>
+<script>
+// If the app can't start, say so instead of leaving a blank screen.
+function bootFailed(why) {
+  var el = document.getElementById('boot');
+  if (!el) return;
+  el.innerHTML = 'The app could not start.<br><button onclick="freshStart()">Reload a fresh copy</button><br><small></small>';
+  el.querySelector('small').textContent = why || '';
+}
+async function freshStart() {
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === new URL('./', location).href) await r.unregister();
+    for (const k of await caches.keys()) if (k.startsWith('elk-')) await caches.delete(k);
+  } catch (e) {}
+  location.reload();
+}
+addEventListener('error', function (e) { bootFailed(e.message || 'A file did not load.'); }, true);
+addEventListener('unhandledrejection', function (e) { bootFailed(String(e.reason)); });
+setTimeout(function () { bootFailed('It took too long to load.'); }, 40000);
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
